@@ -1,0 +1,7 @@
+{
+  "name": "athanor-card",
+  "version": "0.0.1",
+  "description": "Athanor PC app — long-text distillation → character card export (CCv3) ",
+  "type": "module",
+  "main": "src/build_card.mjs"
+}
