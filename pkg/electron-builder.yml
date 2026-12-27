@@ -1,0 +1,20 @@
+appId: com.athanor.app
+productName: Athanor
+copyright: Copyright © 2026 Athanor
+electronDist: E:/awe/node_modules/electron/dist
+directories:
+  output: release
+files:
+  - "**/*"
+  - "!release/**"
+  - "!electron-builder.yml"
+  - "!.electron-builder.yml"
+asar: true
+win:
+  icon: build/icon.ico
+  target:
+    - target: zip
+      arch:
+        - x64
+  artifactName: "${productName}-${version}-win64.${ext}"
+  signAndEditExecutable: false
