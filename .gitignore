@@ -1,0 +1,37 @@
+# 构建产物与依赖
+node_modules/
+**/node_modules/
+pkg/release/
+dist/
+release/
+pkg/ui/
+
+# 本地数据（原著文本、角色蒸馏结果、API 密钥），不随仓库分发
+projects/
+books/
+tmp_novel/
+tmp_exam/
+tmp_icon/
+raw/
+backup/
+backup/
+skills/
+cards/
+samples/
+tools/
+ui_ref/
+.dsh-vision-router/
+*.log
+*.exe
+*.zip
+*.db*
+_teacher_progress.json
+app/out/
+tmp/
+
+# 本机杂项 / 非应用文件
+思想道德与法治 复习要点.md
+蒸馏测试报告-文学少女.md
+UI改版方案-借鉴映间MARGIN.md
+t1.txt
+-r
