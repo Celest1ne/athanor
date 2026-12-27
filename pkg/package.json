@@ -1,0 +1,8 @@
+{
+  "name": "athanor",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "main.mjs",
+  "description": "Athanor — 长篇轻小说蒸馏 → SKILL / 角色卡"
+}
