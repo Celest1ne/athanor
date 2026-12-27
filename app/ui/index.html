@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Athanor · 长篇小说蒸馏工作台</title>
+<link rel="icon" href="/ui/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/ui/icon.png">
+<link rel="stylesheet" href="/ui/ui.css">
+</head>
+<body>
+
+<div id="bg" class="bgsc scene-paper" aria-hidden="true">
+  <canvas id="bgc"></canvas>
+</div>
+
+<header id="appbar">
+  <div class="brand">
+    <img src="/ui/icon.png" alt="Athanor">
+    <div class="bt"><b>Athanor</b><small>长篇小说蒸馏工作台</small></div>
+  </div>
+  <div class="crumb">
+    <b id="prjname">未选择项目</b>
+    <span id="workname"></span>
+  </div>
+  <button id="btn-cmd" class="cmdb" title="搜索项目 / 命令 (Ctrl+K)">
+    <span class="ic">⌕</span><span class="ph">搜索项目 / 命令…</span><kbd>Ctrl K</kbd>
+  </button>
+  <div class="bar-right">
+    <button id="btn-theme" class="ghost iconb" title="切换主题（亮 / 暗 / 跟随系统）">◐</button>
+    <button id="btn-about" class="ghost iconb" title="关于 Athanor">关于</button>
+    <button id="btn-set" class="ghost iconb" title="设置">设置</button>
+  </div>
+</header>
+
+<main>
+  <aside>
+    <div class="sidehead"><span>项目</span><button id="btn-refresh" class="ghost small" title="刷新项目列表">刷新</button></div>
+    <div id="projlist" class="projlist"></div>
+    <div class="sidefoot">
+      <div class="pager" id="prj-pager"></div>
+      <button id="btn-newprj" class="acc block">＋ 新建项目</button>
+    </div>
+  </aside>
+
+  <section id="workspace">
+    <nav id="stepper" class="stepper"></nav>
+
+    <div id="stage" class="stage">
+      <section class="panel" id="pnl-0">
+        <div class="phead">
+          <div><h2>① 切分</h2><p class="sub">把原文按「章 / 场景 / 「」台词」整理成可处理的段落</p></div>
+          <div class="acts"><button id="btn-split" class="acc">重新切分</button></div>
+        </div>
+        <div class="panbody" id="body-0"></div>
+      </section>
+
+      <section class="panel" id="pnl-1">
+        <div class="phead">
+          <div><h2>② 教师标注</h2><p class="sub">给每条「」台词找到说话人，并给出置信度</p></div>
+          <div class="acts">
+            <button id="btn-llm" class="acc" title="调用 Base URL 配置的 LLM 逐章标注">开始 LLM 标注</button>
+            <button id="btn-tpick" class="ghost" title="导入已经做好的 teacher.json">导入 teacher.json</button>
+            <input type="file" id="tfile" accept=".json" style="display:none">
+          </div>
+        </div>
+        <div class="panbody" id="body-1"></div>
+      </section>
+
+      <section class="panel" id="pnl-2">
+        <div class="phead">
+          <div><h2>③ 逐角蒸馏</h2><p class="sub">把台词归属到每个角色，统计说话风格</p></div>
+          <div class="acts"><button id="btn-distill" class="acc">开始蒸馏</button></div>
+        </div>
+        <div class="panbody" id="body-2"></div>
+      </section>
+
+      <section class="panel" id="pnl-3">
+        <div class="phead">
+          <div><h2>④ SKILL 生成 + 检验</h2><p class="sub">生成角色技能文档，并跑质量门与引语核实</p></div>
+          <div class="acts">
+            <select id="sel-char" title="选择角色"></select>
+            <button id="btn-skill" class="acc">生成 SKILL</button>
+            <button id="btn-read" class="ghost">查看 SKILL.md</button>
+            <button id="btn-audit" class="ghost">全量现检</button>
+          </div>
+        </div>
+        <div class="panbody" id="body-3"></div>
+      </section>
+
+      <section class="panel" id="pnl-4">
+        <div class="phead">
+          <div><h2>⑤ 导出角色卡</h2><p class="sub">导出 CCv3 / CCv2 / Ooba 角色卡与 charx 包</p></div>
+          <div class="acts">
+            <select id="sel-char2" title="选择角色"></select>
+            <button id="btn-card" class="acc">导出角色卡</button>
+          </div>
+        </div>
+        <div class="panbody" id="body-4"></div>
+      </section>
+    </div>
+
+    <footer id="navbar">
+      <div class="nav-left"><button id="btn-prev" class="ghost">‹ 上一步</button></div>
+      <div class="navhint" id="navhint"></div>
+      <div class="nav-right">
+        <button id="btn-raw" class="ghost small" title="查看当前步骤的原始数据">原始数据</button>
+        <button id="btn-next" class="acc">下一步 ›</button>
+      </div>
+    </footer>
+  </section>
+</main>
+
+<div id="scrim" class="scrim"></div>
+<div id="drawer" class="drawer">
+  <div class="dhead"><b id="dtitle">原始数据</b><button id="dclose" class="ghost small">收起</button></div>
+  <div class="dbady"><pre id="dpre"></pre></div>
+  <div class="dfoot">
+    <span class="muted" id="dmeta"></span>
+    <div class="pager">
+      <button id="dpage-prev">‹</button><span id="dpage-lbl"></span><button id="dpage-next">›</button>
+    </div>
+  </div>
+</div>
+
+<div id="modal-set" class="modal">
+  <div class="veil" data-close="modal-set"></div>
+  <div class="box box-set">
+    <div class="mhead"><b>设置</b><button class="ghost small" data-close="modal-set">关闭</button></div>
+    <div class="setwrap">
+      <nav class="settabs">
+        <button class="settab on" data-tab="model">模型</button>
+        <button class="settab" data-tab="look">外观</button>
+        <button class="settab" data-tab="data">数据</button>
+        <button class="settab" data-tab="about">关于</button>
+      </nav>
+      <div class="setpane">
+        <div class="settab-panel act" data-pane="model">
+          <p class="msub">用于「② 教师标注 → 开始 LLM 标注」，OpenAI 兼容的 chat completions 接口。</p>
+          <div class="field"><label>Base URL</label><input id="f-baseurl" placeholder="https://…/v1"></div>
+          <div class="field"><label>API Key</label><input id="f-apikey" type="password" placeholder="sk-…"></div>
+          <div class="field"><label>Model</label><input id="f-model" placeholder="模型名"></div>
+          <div class="mfoot">
+            <button class="ghost" data-close="modal-set">取消</button>
+            <button id="btn-set-save" class="acc">保存</button>
+          </div>
+        </div>
+        <div class="settab-panel" data-pane="look">
+          <div class="setrow"><span class="slbl">主题</span>
+            <div class="seg" id="seg-theme">
+              <button data-th="light">亮色</button><button data-th="dark">暗色</button><button data-th="auto">跟随系统</button>
+            </div>
+          </div>
+          <div class="setrow col"><span class="slbl">背景 <span class="muted" id="bg-now"></span></span>
+            <div id="bg-grid" class="bg-grid"></div>
+          </div>
+          <div class="setrow"><span class="slbl">强度</span><input type="range" id="bg-range" min="0" max="100" value="60"><span class="rng" id="bg-range-lbl">60%</span></div>
+          <div class="setrow"><span class="slbl">动效</span>
+            <label class="sw"><input type="checkbox" id="bg-motion" checked><span class="knob"></span><em>动态背景</em></label>
+          </div>
+          <div class="setrow"><span class="slbl">自定义图片</span><input type="file" id="bg-file" accept="image/*"><button id="btn-bg-clear" class="ghost small">清除</button></div>
+        </div>
+        <div class="settab-panel" data-pane="data">
+          <p class="msub">所有数据都保存在本机 projects/ 目录下，不上传。</p>
+          <div class="setrow"><span class="slbl">当前项目</span><span class="muted" id="set-slug"></span></div>
+          <div class="mfoot">
+            <button id="btn-reset-look" class="ghost">恢复默认外观</button>
+          </div>
+        </div>
+        <div class="settab-panel" data-pane="about">
+          <div class="about-row">
+            <img src="/ui/icon.png" alt="Athanor">
+            <div><b>Athanor</b><small>长篇小说蒸馏工作台 · v0.3</small></div>
+          </div>
+          <p class="about-p">把整本轻小说读入，切成 章 / 场景 / 「」台词，标出每句的说话人，按角色蒸馏成 SKILL 角色技能并导出 CCv3 / CCv2 / Ooba 角色卡。</p>
+          <p class="about-p">快捷键：<kbd>Ctrl/⌘+K</kbd> 或 <kbd>/</kbd> 打开命令面板，<kbd>Esc</kbd> 关闭弹层。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="modal-new" class="modal">
+  <div class="veil" data-close="modal-new"></div>
+  <div class="box">
+    <div class="mhead"><b>新建项目</b><button class="ghost small" data-close="modal-new">关闭</button></div>
+    <div class="field"><label>项目名</label><input id="f-pname" placeholder="如 vol1"></div>
+    <div class="field"><label>作品名</label><input id="f-pwork" placeholder="作品标题"></div>
+    <div class="field"><label>角色（每行：主名 别名1 别名2）</label><textarea id="f-proles" rows="4">乙咲玲 玲 乙咲
+志藤凛太郎 志藤 凛太郎
+优月老师 日未子
+稻叶雪绪 雪绪 稻叶</textarea></div>
+    <div class="field"><label>原文 txt</label><input type="file" id="f-pfile" accept=".txt,.md"></div>
+    <div class="mfoot">
+      <button class="ghost" data-close="modal-new">取消</button>
+      <button id="btn-create" class="acc">创建并切分</button>
+    </div>
+  </div>
+</div>
+
+<div id="modal-about" class="modal">
+  <div class="veil" data-close="modal-about"></div>
+  <div class="box">
+    <div class="mhead"><b>关于 Athanor</b><button class="ghost small" data-close="modal-about">关闭</button></div>
+    <div class="about-row">
+      <img src="/ui/icon.png" alt="Athanor">
+      <div><b>Athanor</b><small>长篇小说蒸馏工作台 · v0.3</small></div>
+    </div>
+    <p class="about-p">把整本轻小说读入，切成 章 / 场景 / 「」台词，标出每句的说话人，按角色蒸馏成 SKILL 角色技能并导出 CCv3 / CCv2 / Ooba 角色卡。</p>
+    <p class="about-p">全部数据都留在本机的 projects/ 目录下，不上传。</p>
+  </div>
+</div>
+
+<div id="modal-cmd" class="modal">
+  <div class="veil" data-close="modal-cmd"></div>
+  <div class="box cmdbox">
+    <div class="cmdleft">
+      <input id="cmd-input" placeholder="搜索项目 / 角色 / 命令…" autocomplete="off" spellcheck="false">
+      <div id="cmd-results" class="cmdres"></div>
+      <div class="cmdfoot">
+        <span><kbd>↑</kbd><kbd>↓</kbd> 选择</span>
+        <span><kbd>↵</kbd> 执行</span>
+        <span><kbd>Tab</kbd> 分类</span>
+        <span><kbd>Esc</kbd> 关闭</span>
+      </div>
+    </div>
+    <div id="cmd-cats" class="cmdright">
+      <div class="cmdcat on" data-cat="all">全部</div>
+      <div class="cmdcat" data-cat="步骤">步骤</div>
+      <div class="cmdcat" data-cat="动作">动作</div>
+      <div class="cmdcat" data-cat="项目">项目</div>
+      <div class="cmdcat" data-cat="角色">角色</div>
+      <div class="cmdcat" data-cat="外观">外观</div>
+    </div>
+  </div>
+</div>
+
+<div id="toasts" class="toasts"></div>
+<script src="/ui/app.js"></script>
+</body>
+</html>
